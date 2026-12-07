@@ -1,29 +1,48 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
+
+interface ApiResponse {
+  message: string;
+  status?: string;
+}
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
+  imports: [DatePipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('frontend');
-  protected flaskMessage = signal('');
+  protected readonly title = signal('FlaskLink');
+  protected readonly backendUrl = 'http://localhost:5000';
+  protected readonly flaskMessage = signal('');
+  protected readonly backendStatus = signal<'checking' | 'online' | 'offline'>('checking');
+  protected readonly isLoading = signal(false);
+  protected readonly lastChecked = signal<Date | null>(null);
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+    this.checkBackend();
+  }
 
-  getFlaskMessage() {
-    this.http.get<any>('http://localhost:5000/api/hello')
-      .subscribe({
-        next: (response) => {
-          this.flaskMessage.set(response.message);
-        },
-        error: (error) => {
-          console.error('Backend connection failed:', error);
-          this.flaskMessage.set('Unable to connect to Flask backend!');
-        }
-      });
+  checkBackend() {
+    this.isLoading.set(true);
+    this.backendStatus.set('checking');
+
+    this.http.get<ApiResponse>(`${this.backendUrl}/api/hello`).subscribe({
+      next: (response) => {
+        this.flaskMessage.set(response.message);
+        this.backendStatus.set('online');
+        this.lastChecked.set(new Date());
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Backend connection failed:', error);
+        this.flaskMessage.set('The Flask service could not be reached.');
+        this.backendStatus.set('offline');
+        this.lastChecked.set(new Date());
+        this.isLoading.set(false);
+      }
+    });
   }
 }

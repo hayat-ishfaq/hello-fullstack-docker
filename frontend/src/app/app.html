@@ -17,3 +17,105 @@
 
   <router-outlet />
 </div>
+
+<main class="shell">
+  <nav class="topbar" aria-label="Primary navigation">
+    <a class="brand" href="#" aria-label="FlaskLink home">
+      <span class="brand-mark">F</span>
+      <span>{{ title() }}</span>
+    </a>
+    <div class="nav-status" [class.online]="backendStatus() === 'online'"
+         [class.offline]="backendStatus() === 'offline'">
+      <span class="status-dot"></span>
+      <span>{{ backendStatus() === 'checking' ? 'Checking' : backendStatus() }}</span>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Development environment</p>
+      <h1>Full-stack service<br><span>control center</span></h1>
+      <p class="hero-copy">
+        Monitor your Angular interface and Flask API from one simple workspace.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <button class="primary-button" type="button" (click)="checkBackend()"
+              [disabled]="isLoading()">
+        {{ isLoading() ? 'Connecting...' : 'Test connection' }}
+        <span aria-hidden="true">→</span>
+      </button>
+      <a class="secondary-button" [href]="backendUrl + '/api/hello'" target="_blank">
+        Open API
+      </a>
+    </div>
+  </section>
+
+  <section class="dashboard" aria-label="Service dashboard">
+    <article class="card frontend-card">
+      <div class="card-heading">
+        <div class="service-icon angular-icon">A</div>
+        <div>
+          <p class="card-label">Frontend</p>
+          <h2>Angular</h2>
+        </div>
+        <span class="live-badge"><span></span> Live</span>
+      </div>
+      <div class="endpoint">
+        <span>Local URL</span>
+        <strong>localhost:4200</strong>
+      </div>
+    </article>
+
+    <article class="card backend-card">
+      <div class="card-heading">
+        <div class="service-icon flask-icon">F</div>
+        <div>
+          <p class="card-label">Backend</p>
+          <h2>Flask API</h2>
+        </div>
+        <span class="live-badge" [class.warning]="backendStatus() !== 'online'">
+          <span></span>
+          {{ backendStatus() === 'online' ? 'Live' : backendStatus() === 'checking' ? 'Checking' : 'Offline' }}
+        </span>
+      </div>
+      <div class="endpoint">
+        <span>Local URL</span>
+        <strong>localhost:5000</strong>
+      </div>
+    </article>
+
+    <article class="card response-card">
+      <div class="card-heading response-heading">
+        <div>
+          <p class="card-label">Latest response</p>
+          <h2>/api/hello</h2>
+        </div>
+        @if (lastChecked()) {
+          <time>Checked {{ lastChecked() | date:'shortTime' }}</time>
+        }
+      </div>
+
+      <div class="response-panel" [class.error]="backendStatus() === 'offline'">
+        @if (isLoading()) {
+          <span class="loader"></span>
+          <p>Waiting for the backend...</p>
+        } @else {
+          <span class="response-status"></span>
+          <p>{{ flaskMessage() || 'Run a connection test to get a response.' }}</p>
+        }
+      </div>
+
+      <div class="response-meta">
+        <span>Method <strong>GET</strong></span>
+        <span>Content <strong>JSON</strong></span>
+      </div>
+    </article>
+  </section>
+
+  <footer>
+    <span>Docker Compose workspace</span>
+    <span>Angular + Flask</span>
+  </footer>
+</main>
